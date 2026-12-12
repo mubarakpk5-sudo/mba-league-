@@ -96,7 +96,7 @@ teams:[
 {name:'Team Faisal',players:['Faisal','Jafar','Janshar','Hakkeem','Askar','Aravind','Shakeeb','Raju'],played:0,won:0,lost:0,points:0}],
 courts:[{a:0,b:1,sa:0,sb:0,target:21,cat:0,pa1:'Ameen',pa2:'Shihab',pb1:'Nithin',pb2:'Saheer'},{a:2,b:3,sa:0,sb:0,target:21,cat:1,pa1:'Arun',pa2:'Aneeb',pb1:'Janshar',pb2:'Hakkeem'}]};
 if(S.announce==null)S.announce=''; if(S.autoSpeak==null)S.autoSpeak=false;
-let taps=0,pendingAction=null,lastSpoken='';
+let taps=0,pendingAction=null,lastSpoken='',savingNow=false;
 function getPair(teamIdx,cat){let p=S.teams[teamIdx].players;return (p[cat*2]||'')+' & '+(p[cat*2+1]||'');}
 function getCatOfPair(teamIdx,pa1,pa2){let p=S.teams[teamIdx].players;for(let c=0;c<4;c++){if(p[c*2]===pa1&&p[c*2+1]===pa2)return c;}return 0;}
 function catName(c){return CATS[c]||CATS[0];}
@@ -106,7 +106,7 @@ function confirmYes(){let f=pendingAction;pendingAction=null;document.getElement
 function confirmNo(){pendingAction=null;document.getElementById('confirmModal').style.display='none';}
 document.getElementById('confirmModal').addEventListener('click',e=>{if(e.target.id==='confirmModal')confirmNo();});
 function secretTap(){taps++;if(taps>=3){taps=0;let p=prompt('🔐 Admin / Scorekeeper Code');if(p===S.pin){S.isAdmin=true;S.isScorekeeper=false;save();alert('✅ Admin Login');showPage('admin',document.querySelectorAll('.navBtn')[5]);}else if(p===S.skPin&&S.skPin){S.isScorekeeper=true;S.isAdmin=false;save();alert('✅ Scorekeeper - Score Only');}else alert('❌ Wrong Code');}else if(taps===1){setTimeout(()=>taps=0,2000);}}
-function save(){localStorage.setItem('mba_final_flex',JSON.stringify(S)); if(window.fbReady){try{firebase.database().ref('mba_final_flex_v2').set(JSON.parse(JSON.stringify(S)));}catch(e){}} render();}
+function save(){localStorage.setItem('mba_final_flex',JSON.stringify(S)); render(); if(window.fbReady){try{savingNow=true; firebase.database().ref('mba_final_flex_v2').set(JSON.parse(JSON.stringify(S))).then(()=>{setTimeout(()=>{savingNow=false;},800);}).catch(()=>{savingNow=false;});}catch(e){savingNow=false;}} }
 function clock(){document.getElementById('clock').innerHTML=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})+' • '+new Date().toLocaleTimeString('en-IN')+' • '+S.league;}setInterval(clock,1000);clock();
 function speakText(txt){if(!txt)return; if(!('speechSynthesis' in window))return alert('ഈ ഫോണിൽ Sound സപ്പോർട്ട് ഇല്ല'); speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(txt); u.lang=/[\u0D00-\u0D7F]/.test(txt)?'ml-IN':'en-IN'; u.rate=0.95; speechSynthesis.speak(u); lastSpoken=txt;}
 function speakAnnounce(){if(!S.announce)return alert('ആദ്യം എന്തെങ്കിലും എഴുതൂ'); speakText(S.announce);}
@@ -212,12 +212,13 @@ S.history.splice(idx,1);save();
 }
 function shareBoard(){let txt=`🏸 ${S.league} LIVE\nCourt1 [${catName(S.courts[0].cat)}]: ${S.teams[S.courts[0].a].name} (${S.catLock?getPair(S.courts[0].a,S.courts[0].cat):pairStr(S.courts[0].pa1,S.courts[0].pa2)}) ${S.courts[0].sa}-${S.courts[0].sb} ${S.teams[S.courts[0].b].name} (${S.catLock?getPair(S.courts[0].b,S.courts[0].cat):pairStr(S.courts[0].pb1,S.courts[0].pb2)})\nCourt2 [${catName(S.courts[1].cat)}]: ${S.teams[S.courts[1].a].name} (${S.catLock?getPair(S.courts[1].a,S.courts[1].cat):pairStr(S.courts[1].pa1,S.courts[1].pa2)}) ${S.courts[1].sa}-${S.courts[1].sb} ${S.teams[S.courts[1].b].name} (${S.catLock?getPair(S.courts[1].b,S.courts[1].cat):pairStr(S.courts[1].pb1,S.courts[1].pb2)})\n📢 ${S.announce}\nCreated by MUBU`;if(navigator.share)navigator.share({text:txt});else prompt('Copy',txt);}
 if(new URLSearchParams(location.search).get('scorekeeper')==='1'){setTimeout(()=>{if(!S.isScorekeeper&&!S.isAdmin){let p=prompt('🔐 Scorekeeper PIN');if(p===S.skPin&&S.skPin){S.isScorekeeper=true;save();alert('Scorekeeper - Score Only');}}},500);}
-// --- LIVE START ---
+// --- LIVE START - FIXED ---
 try{
 const firebaseConfig={apiKey:"AIzaSyCtytGuWQIcmNWHsC2nXXyakIliCK8V7G0",authDomain:"mba-league-394d3.firebaseapp.com",databaseURL:"https://mba-league-394d3-default-rtdb.firebaseio.com",projectId:"mba-league-394d3",storageBucket:"mba-league-394d3.firebasestorage.app",messagingSenderId:"598512885972",appId:"1:598512885972:web:7be0d94979d27a4c7c5b41",measurementId:"G-ER96TWCQBB"};
 firebase.initializeApp(firebaseConfig);
 let fbRef=firebase.database().ref('mba_final_flex_v2');
 fbRef.on('value',snap=>{
+ if(savingNow) return;
  if(!snap.exists()){ fbRef.set(JSON.parse(JSON.stringify(S))); window.fbReady=true; render(); return; }
  let r=snap.val(); let myA=S.isAdmin, myS=S.isScorekeeper; S=r; S.isAdmin=myA; S.isScorekeeper=myS; window.fbReady=true; render();
 });
