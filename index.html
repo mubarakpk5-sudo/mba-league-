@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBA LEAGUE - Live</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<style>
+body{background:#0f0f1a;color:white;font-family:sans-serif}
+.card{background:#1e1e2e;border-radius:16px;padding:16px}
+.live-dot{width:10px;height:10px;background:#ff2d55;border-radius:50%;display:inline-block;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+</style>
+</head>
+<body class="p-4 max-w-3xl mx-auto">
+<div class="text-center py-4">
+<h1 class="text-4xl font-black tracking-wider">MBA <span class="text-yellow-400">LEAGUE</span></h1>
+<p class="text-gray-400 text-sm">🔴 LIVE • <span class="live-dot"></span> Connected to Firebase</p>
+<p id="status" class="text-xs text-green-400 mt-1">Connecting...</p>
+</div>
+<div class="card mb-4">
+<h2 class="font-bold text-lg mb-3">🏆 Live Scoreboard</h2>
+<div id="matches" class="space-y-3">
+<p class="text-gray-400 text-sm">No matches yet. Add one below!</p>
+</div>
+</div>
+<div class="card mb-4 border border-yellow-400/30">
+<h2 class="font-bold mb-3">⚙️ Admin - Add / Update Match</h2>
+<input id="teamA" placeholder="Team A - e.g. MBA A" class="w-full p-3 rounded-lg bg-black/40 mb-2 outline-none">
+<input id="teamB" placeholder="Team B - e.g. MBA B" class="w-full p-3 rounded-lg bg-black/40 mb-2 outline-none">
+<div class="flex gap-2">
+<input id="scoreA" type="number" value="0" class="flex-1 p-3 rounded-lg bg-black/40 text-center text-2xl font-bold">
+<span class="self-center text-2xl font-black">-</span>
+<input id="scoreB" type="number" value="0" class="flex-1 p-3 rounded-lg bg-black/40 text-center text-2xl font-bold">
+</div>
+<input id="matchStatus" placeholder="Status - e.g. Q2 • 05:30" class="w-full p-3 rounded-lg bg-black/40 my-2 outline-none">
+<button onclick="addMatch()" class="w-full bg-yellow-400 text-black font-black p-3 rounded-xl">+ ADD MATCH LIVE</button>
+<p class="text-[11px] text-gray-500 mt-2 text-center">Admin adds here → Everyone sees instantly!</p>
+</div>
+<div class="card">
+<h2 class="font-bold text-lg mb-3">📊 Points Table</h2>
+<div id="points" class="space-y-2"></div>
+<button onclick="resetAll()" class="mt-4 text-xs text-red-400 underline">Reset All Data</button>
+</div>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCtytGuWQIcmNWHsC2nXXyakIliCK8V7G0",
+  authDomain: "mba-league-394d3.firebaseapp.com",
+  databaseURL: "https://mba-league-394d3-default-rtdb.firebaseio.com",
+  projectId: "mba-league-394d3",
+  storageBucket: "mba-league-394d3.firebasestorage.app",
+  messagingSenderId: "598512885972",
+  appId: "1:598512885972:web:85950688c154f13e7c5b41",
+  measurementId: "G-QNR77E23ME"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const matchesRef = db.ref('mba-league/matches');
+document.getElementById('status').innerText = "✅ LIVE Connected: mba-league-394d3";
+function addMatch(){
+  const a = document.getElementById('teamA').value || "Team A";
+  const b = document.getElementById('teamB').value || "Team B";
+  const sa = parseInt(document.getElementById('scoreA').value||0);
+  const sb = parseInt(document.getElementById('scoreB').value||0);
+  const st = document.getElementById('matchStatus').value || "LIVE";
+  matchesRef.push({teamA:a, teamB:b, scoreA:sa, scoreB:sb, status:st, time: Date.now()});
+  alert("Live! Everyone can see now 🔥");
+}
+matchesRef.on('value', (snap)=>{
+  const data = snap.val() || {};
+  const list = Object.entries(data).reverse();
+  const box = document.getElementById('matches');
+  const pbox = document.getElementById('points');
+  if(list.length===0){ box.innerHTML="<p class='text-gray-400 text-sm'>No matches yet.</p>"; pbox.innerHTML=""; return; }
+  box.innerHTML = list.map(([id,m])=>`
+    <div class="bg-black/30 p-3 rounded-xl flex justify-between items-center">
+      <div class="flex-1"><p class="font-bold">${m.teamA}</p><p class="font-bold mt-1">${m.teamB}</p><p class="text-[11px] text-yellow-400">${m.status}</p></div>
+      <div class="text-right"><p class="text-2xl font-black">${m.scoreA}</p><p class="text-2xl font-black">${m.scoreB}</p></div>
+      <button onclick="deleteMatch('${id}')" class="ml-2 text-red-400 text-xs">✕</button>
+    </div>`).join('');
+  let pts={};
+  list.forEach(([id,m])=>{
+    pts[m.teamA]=(pts[m.teamA]||0)+(m.scoreA>m.scoreB?2: m.scoreA===m.scoreB?1:0);
+    pts[m.teamB]=(pts[m.teamB]||0)+(m.scoreB>m.scoreA?2: m.scoreA===m.scoreB?1:0);
+  });
+  pbox.innerHTML = Object.entries(pts).sort((a,b)=>b[1]-a[1]).map(([t,p],i)=>`
+    <div class="flex justify-between bg-black/30 p-2 rounded-lg"><span>${i+1}. ${t}</span><b class="text-yellow-400">${p} pts</b></div>`).join('');
+});
+function deleteMatch(id){ if(confirm("Delete this match?")) matchesRef.child(id).remove(); }
+function resetAll(){ if(confirm("Reset ALL?")) matchesRef.remove(); }
+</script>
+</body>
+</html>
