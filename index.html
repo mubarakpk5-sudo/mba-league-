@@ -212,7 +212,7 @@ S.history.splice(idx,1);save();
 }
 function shareBoard(){let txt=`🏸 ${S.league} LIVE\nCourt1 [${catName(S.courts[0].cat)}]: ${S.teams[S.courts[0].a].name} (${S.catLock?getPair(S.courts[0].a,S.courts[0].cat):pairStr(S.courts[0].pa1,S.courts[0].pa2)}) ${S.courts[0].sa}-${S.courts[0].sb} ${S.teams[S.courts[0].b].name} (${S.catLock?getPair(S.courts[0].b,S.courts[0].cat):pairStr(S.courts[0].pb1,S.courts[0].pb2)})\nCourt2 [${catName(S.courts[1].cat)}]: ${S.teams[S.courts[1].a].name} (${S.catLock?getPair(S.courts[1].a,S.courts[1].cat):pairStr(S.courts[1].pa1,S.courts[1].pa2)}) ${S.courts[1].sa}-${S.courts[1].sb} ${S.teams[S.courts[1].b].name} (${S.catLock?getPair(S.courts[1].b,S.courts[1].cat):pairStr(S.courts[1].pb1,S.courts[1].pb2)})\n📢 ${S.announce}\nCreated by MUBU`;if(navigator.share)navigator.share({text:txt});else prompt('Copy',txt);}
 if(new URLSearchParams(location.search).get('scorekeeper')==='1'){setTimeout(()=>{if(!S.isScorekeeper&&!S.isAdmin){let p=prompt('🔐 Scorekeeper PIN');if(p===S.skPin&&S.skPin){S.isScorekeeper=true;save();alert('Scorekeeper - Score Only');}}},500);}
-// --- LIVE START - FIXED V2 - savingNow REMOVED ---
+// --- LIVE START - FIXED V3 + AUTO REFRESH ---
 try{
 const firebaseConfig={apiKey:"AIzaSyCtytGuWQIcmNWHsC2nXXyakIliCK8V7G0",authDomain:"mba-league-394d3.firebaseapp.com",databaseURL:"https://mba-league-394d3-default-rtdb.firebaseio.com",projectId:"mba-league-394d3",storageBucket:"mba-league-394d3.firebasestorage.app",messagingSenderId:"598512885972",appId:"1:598512885972:web:7be0d94979d27a4c7c5b41",measurementId:"G-ER96TWCQBB"};
 firebase.initializeApp(firebaseConfig);
@@ -221,11 +221,9 @@ let fbRef=firebase.database().ref('mba_final_flex_v2');
 fbRef.on('value',snap=>{
  if(!snap.exists()){ fbRef.set(JSON.parse(JSON.stringify(S))); render(); return; }
  let r=snap.val();
- // Auto Speak - പുതിയ announce വന്നാൽ
  let oldAnn=S.announce;
  let myA=S.isAdmin, myS=S.isScorekeeper;
  S=r;
- // Admin/Scorekeeper status ഈ ഫോണിന്റേത് മാത്രം നിലനിർത്തും, മറ്റുള്ളവരുടെത് വരില്ല
  S.isAdmin=myA; S.isScorekeeper=myS;
  if(S.announce==null)S.announce=''; if(S.autoSpeak==null)S.autoSpeak=false;
  localStorage.setItem('mba_final_flex',JSON.stringify(S));
@@ -233,5 +231,18 @@ fbRef.on('value',snap=>{
  if(S.autoSpeak && S.announce && S.announce!==oldAnn && S.announce!==lastSpoken){ speakText(S.announce); }
 });
 }catch(e){ window.fbReady=false; }
+// --- AUTO REFRESH FIX - 2 സെക്കൻഡിൽ താനെ പുതുക്കും ---
+setInterval(async ()=>{
+  try{
+    let r=await fetch('https://mba-league-394d3-default-rtdb.firebaseio.com/mba_final_flex_v2.json');
+    let d=await r.json();
+    if(d && JSON.stringify(d)!==JSON.stringify(S)){
+      let myA=S.isAdmin, myS=S.isScorekeeper;
+      S=d; S.isAdmin=myA; S.isScorekeeper=myS;
+      localStorage.setItem('mba_final_flex',JSON.stringify(S));
+      render();
+    }
+  }catch(e){}
+},2000);
 render();
 </script></body></html>
