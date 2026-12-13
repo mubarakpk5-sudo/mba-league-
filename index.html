@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MBA League - Created by MUBU</title>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<title>MBA League - Created by MUBU - LIVE</title>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',system-ui,Arial}body{margin:0;background:linear-gradient(135deg,#fef3c7,#dbeafe,#dcfce7,#fce7f3);color:#111;padding-bottom:62px}
 header{background:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b,#059669,#2563eb);color:#fff;padding:8px;text-align:center;position:sticky;top:0;z-index:20}
@@ -24,8 +22,6 @@ header{background:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b,#059669,#2563eb)
 .s1{background:linear-gradient(135deg,#7c3aed,#a855f7)}.s2{background:linear-gradient(135deg,#059669,#22c55e)}.s3{background:linear-gradient(135deg,#f59e0b,#f97316)}
 input,select{padding:6px;border-radius:8px;border:1px solid #cbd5e1;width:100%;margin:2px 0;font-size:12px}
 table{width:100%;border-collapse:collapse;font-size:11px}th,td{padding:5px 3px;border-bottom:1px solid #eee;text-align:center}th{color:#fff}
-.pill{display:inline-block;padding:3px 7px;border-radius:20px;margin:1px;font-size:11px;font-weight:700}
-.pill:nth-child(odd){background:#fce7f3}.pill:nth-child(even){background:#dbeafe}
 .flex{display:flex;gap:4px;flex-wrap:wrap}.center{text-align:center}.live{color:#fff;background:#ef4444;padding:1px 6px;border-radius:20px;font-size:10px}
 .hist{font-size:11px;padding:6px;border-radius:9px;margin:4px 0;border-left:4px solid #f59e0b;background:linear-gradient(90deg,#fef9c3,#fff)}
 .secretDot{position:absolute;top:4px;right:8px;width:12px;height:12px;border-radius:50%;background:#ffffff33;cursor:pointer;color:#fff;font-size:9px;line-height:12px}
@@ -50,26 +46,26 @@ h2{font-size:15px;margin:4px}
 .lockOn{background:#dcfce7;color:#166534;padding:6px;border-radius:10px;font-size:12px;font-weight:800}.lockOff{background:#fee2e2;color:#991b1b;padding:6px;border-radius:10px;font-size:12px;font-weight:800}
 .editRow{display:flex;gap:4px;align-items:center;margin:2px 0}.editRow input{flex:1}
 .announceBar{background:linear-gradient(90deg,#fef08a,#fde047,#fef08a);color:#111;padding:7px 8px;text-align:center;font-size:13px;font-weight:900;border-bottom:2px solid #f59e0b}
-.announceBar marquee{font-weight:900}
 .announceEmpty{background:#fff;padding:5px;text-align:center;font-size:11px;color:#64748b}
 .speakBtn{background:#0f172a;color:#fff;border:0;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:900;cursor:pointer;margin-top:4px}
+.syncDot{font-size:11px;font-weight:800}
 </style></head>
 <body>
-<header style="position:relative"><div class="secretDot" onclick="secretTap()">•</div><div class="mubu">★ CREATED BY MUBU ★</div><h1 style="margin:1px;font-size:18px">🏸 MBA BADMINTON LEAGUE 🌈</h1><div id="clock" style="font-weight:700;font-size:11px"></div><div id="roleBadge"></div></header>
+<header style="position:relative"><div class="secretDot" onclick="secretTap()">•</div><div class="mubu">★ CREATED BY MUBU ★</div><h1 style="margin:1px;font-size:18px">🏸 MBA BADMINTON LEAGUE 🌈</h1><div id="clock" style="font-weight:700;font-size:11px"></div><div id="roleBadge"></div><div id="syncStatus" class="syncDot">🟡 Connecting LIVE...</div></header>
 <div id="announceWrap"></div>
 <div class="wrap">
 <div class="dash"><div class="stat s1"><b id="dTeams">0</b>👥 Teams</div><div class="stat s2"><b id="dMatches">0</b>🏸 Matches</div><div class="stat s3"><b>2</b>🔴 Live</div></div>
 <div id="page-live" class="page active"><div class="card"><h2>🔴 LIVE - Both Courts</h2><div id="lockInfo"></div><div class="top">
 <div class="courtBox"><h3 style="margin:1px;font-size:13px">Court 1 <span class="live">LIVE</span></h3><select id="target1" onchange="save()"><option>21</option><option>31</option><option>15</option></select><div id="court1"></div><div class="adminOnly"><button class="winBtn" onclick="finishMatch(0)">🏆 FINISH +3</button></div></div>
 <div class="courtBox c2"><h3 style="margin:1px;font-size:13px">Court 2 <span class="live">LIVE</span></h3><select id="target2" onchange="save()"><option>21</option><option>31</option><option>15</option></select><div id="court2"></div><div class="adminOnly"><button class="winBtn" onclick="finishMatch(1)">🏆 FINISH +3</button></div></div>
-</div><p class="center" style="font-size:11px;margin:4px">🟢 Leading = Green 🟡 Trailing = Yellow<br><b>🔒 Lock ON = ICON vs ICON മാത്രം | 🔓 Lock OFF = Admin-ന് ആരെയും ആരോടും മുട്ടിക്കാം</b><br><span class="viewBadge">👁️ എല്ലാവർക്കും കാണാം</span></p><div class="center"><button class="btn" style="background:linear-gradient(135deg,#ef4444,#f97316);color:#fff" onclick="shareBoard()">📤 Share Score</button> <button class="btn" style="background:#0f172a;color:#fff" onclick="askReset()">🔄 Reset Scores</button></div></div></div>
+</div><p class="center" style="font-size:11px;margin:4px">🟢 Leading = Green 🟡 Trailing = Yellow<br><b>🔒 Lock ON = ICON vs ICON മാത്രം | 🔓 Lock OFF = Admin-ന് ആരെയും ആരോടും മുട്ടിക്കാം</b><br><span class="viewBadge">👁️ എല്ലാവർക്കും കാണാം - മാറ്റാൻ പറ്റില്ല</span></p><div class="center"><button class="btn" style="background:linear-gradient(135deg,#ef4444,#f97316);color:#fff" onclick="shareBoard()">📤 Share Live Link</button> <button class="btn adminOnly" style="background:#0f172a;color:#fff" onclick="askReset()">🔄 Reset Scores</button></div><div class="center" style="margin-top:6px"><button class="btn" style="background:#059669;color:#fff" onclick="copyViewLink()">👁️ View Link Copy - എല്ലാവർക്കും അയക്കുക</button> <button class="btn" style="background:#7c3aed;color:#fff" onclick="copyAdminLink()">🔐 Admin Link Copy</button></div></div></div>
 <div id="page-points" class="page page-points"><div class="card"><h2>📊 Points Table 💙</h2><div id="points"></div></div></div>
 <div id="page-pair" class="page page-pair"><div class="card"><h2>👥 Pair Table 💜</h2><p style="font-size:11px">🏆 Win = ജയിച്ചു &nbsp; ❌ Loss = തോറ്റു<br>Category തിരിച്ച് - Opponent കോളം ഇല്ല</p><div id="pairTable"></div></div></div>
 <div id="page-history" class="page"><div class="card"><h2>🏆 History 🧡</h2><div id="history"></div></div></div>
 <div id="page-teams" class="page"><div class="card"><h2>👥 Teams & Players 💖</h2><p style="font-size:11px">✏️ Admin ആണെങ്കിൽ ഇവിടെ നിന്ന് തന്നെ ടീം പേര്, പ്ലേയർ പേര് എല്ലാം Edit ചെയ്യാം</p><div id="teamList"></div></div></div>
 <div id="page-admin" class="page"><div class="card adminOnly"><h2>⚙️ Admin Panel</h2>
 <div id="lockBox" style="margin:5px 0"></div>
-<div style="background:linear-gradient(90deg,#fef9c3,#fde68a);padding:8px;border-radius:10px;margin:5px 0"><b>📢 LIVE ANNOUNCEMENT + 🔊 COMMENTARY</b><p style="font-size:11px;margin:2px">എഴുതൂ - എല്ലാവർക്കും മുകളിൽ കാണാം + ശബ്ദമായി കേൾക്കാം</p><input id="announceInput" placeholder="Eg: Ameen സൂപ്പർ സ്മാഷ് 🔥 | അടുത്ത മാച്ച് ICON vs ICON"><div class="flex"><button class="btn" style="background:#059669;color:#fff" onclick="postAnnounce(false)">📢 Post Only</button><button class="btn" style="background:#7c3aed;color:#fff" onclick="postAnnounce(true)">📢 + 🔊 Post & Speak</button><button class="btn" style="background:#ef4444;color:#fff" onclick="clearAnnounce()">❌ Clear</button></div><div class="flex" style="margin-top:5px"><label style="font-size:12px;font-weight:800"><input type="checkbox" id="autoSpeakChk" onchange="toggleAutoSpeak()" style="width:auto"> 🔊 Auto Speak ON - പുതിയ Update വന്നാൽ താനെ ശബ്ദം വരും</label><button class="btn" style="background:#0f172a;color:#fff" onclick="speakAnnounce()">🔊 ഇപ്പോൾ കേൾക്കുക</button></div><small>ഇപ്പോൾ കാണിക്കുന്നത്: <b id="announceShow">-</b></small></div>
+<div style="background:linear-gradient(90deg,#fef9c3,#fde68a);padding:8px;border-radius:10px;margin:5px 0"><b>📢 LIVE ANNOUNCEMENT + 🔊 COMMENTARY</b><p style="font-size:11px;margin:2px">എഴുതൂ - എല്ലാവർക്കും മുകളിൽ കാണാം + ശബ്ദമായി കേൾക്കാം</p><input id="announceInput" placeholder="Eg: Ameen സൂപ്പർ സ്മാഷ് 🔥"><div class="flex"><button class="btn" style="background:#059669;color:#fff" onclick="postAnnounce(false)">📢 Post Only</button><button class="btn" style="background:#7c3aed;color:#fff" onclick="postAnnounce(true)">📢 + 🔊 Post & Speak</button><button class="btn" style="background:#ef4444;color:#fff" onclick="clearAnnounce()">❌ Clear</button></div><div class="flex" style="margin-top:5px"><label style="font-size:12px;font-weight:800"><input type="checkbox" id="autoSpeakChk" onchange="toggleAutoSpeak()" style="width:auto"> 🔊 Auto Speak ON</label><button class="btn" style="background:#0f172a;color:#fff" onclick="speakAnnounce()">🔊 ഇപ്പോൾ കേൾക്കുക</button></div><small>ഇപ്പോൾ കാണിക്കുന്നത്: <b id="announceShow">-</b></small></div>
 <div style="background:linear-gradient(90deg,#fef9c3,#fde68a);padding:8px;border-radius:10px"><b>📤 Scoreboard Only Link</b><div class="flex"><input id="skPin" placeholder="Scorekeeper PIN e.g. 5555"><button class="btn" style="background:#059669;color:#fff" onclick="setSkPin()">Set PIN & Copy</button></div><small>PIN: <b id="skPinShow">Not Set</b></small></div>
 <div class="flex"><input id="newLeague" placeholder="New League"><button class="btn" style="background:#0f172a;color:#fff" onclick="addLeague()">+ League</button></div>
 <div class="flex"><input id="newTeam" placeholder="New Team / Group"><button class="btn" style="background:#f59e0b" onclick="addTeam()">+ Add Team</button></div>
@@ -86,17 +82,37 @@ h2{font-size:15px;margin:4px}
 <button class="navBtn" onclick="showPage('admin',this)">⚙️<br>Admin</button>
 </div>
 <div class="modal" id="confirmModal"><div class="modalBox"><h3>⚠️ Confirm?</h3><p id="confirmText" style="font-size:13px"></p><button class="yesBtn" onclick="confirmYes()">✅ Yes</button><button class="noBtn" onclick="confirmNo()">❌ No</button></div></div>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCtytGuWQIcmNWHsC2nXXyakIliCK8V7G0",
+  authDomain: "mba-league-394d3.firebaseapp.com",
+  databaseURL: "https://mba-league-394d3-default-rtdb.firebaseio.com",
+  projectId: "mba-league-394d3",
+  storageBucket: "mba-league-394d3.firebasestorage.app",
+  messagingSenderId: "598512885972",
+  appId: "1:598512885972:web:e6280490ecb0a80d7c5b41",
+  measurementId: "G-SKCGXPDNZ5"
+};
 let CATS=['🏆 ICON','🥈 CAT-2','🥉 CAT-3','🏸 CAT-4'];
-let S=JSON.parse(localStorage.getItem('mba_final_flex')||'null')||{pin:'1234',skPin:'',isAdmin:false,isScorekeeper:false,league:'5th MBA League',catLock:true,announce:'🏸 MBA LEAGUE LIVE - എല്ലാവർക്കും സ്വാഗതം!',autoSpeak:false,history:[],
+let DEFAULT_DATA={pin:'1234',skPin:'',league:'5th MBA League',catLock:true,announce:'🏸 MBA LEAGUE LIVE - എല്ലാവർക്കും സ്വാഗതം!',autoSpeak:false,history:[],
 teams:[
 {name:'Team Ameen',players:['Ameen','Shihab','Ameen BH','Rashid','Tauseef','Shereef','Akeel','Niyas'],played:0,won:0,lost:0,points:0},
 {name:'Team Nithin',players:['Nithin','Saheer','Jaisal','Fasil','Afsal','Bava','Irshad','Mohamed'],played:0,won:0,lost:0,points:0},
 {name:'Team Mubarak',players:['Mubarak','Fasil','Arun','Aneeb','Salim','Salam','Sabir','Jamsheer'],played:0,won:0,lost:0,points:0},
 {name:'Team Faisal',players:['Faisal','Jafar','Janshar','Hakkeem','Askar','Aravind','Shakeeb','Raju'],played:0,won:0,lost:0,points:0}],
 courts:[{a:0,b:1,sa:0,sb:0,target:21,cat:0,pa1:'Ameen',pa2:'Shihab',pb1:'Nithin',pb2:'Saheer'},{a:2,b:3,sa:0,sb:0,target:21,cat:1,pa1:'Arun',pa2:'Aneeb',pb1:'Janshar',pb2:'Hakkeem'}]};
-if(S.announce==null)S.announce=''; if(S.autoSpeak==null)S.autoSpeak=false;
-let taps=0,pendingAction=null,lastSpoken='',savingNow=false;
+let urlParams=new URLSearchParams(location.search);
+let VIEW_ONLY = urlParams.get('view')==='1' || urlParams.get('mode')==='view';
+let isAdminLocal = localStorage.getItem('mba_isAdmin')==='1';
+let isSkLocal = localStorage.getItem('mba_isSk')==='1';
+let S=JSON.parse(JSON.stringify(DEFAULT_DATA));
+S.isAdmin = VIEW_ONLY ? false : isAdminLocal;
+S.isScorekeeper = VIEW_ONLY ? false : isSkLocal;
+let taps=0,pendingAction=null,lastSpoken='';
+let db=null, dbRef=null, isFirebaseReady=false, saveTimer=null;
+try{ firebase.initializeApp(firebaseConfig); db=firebase.database(); dbRef=db.ref('mba_league_live_v1'); isFirebaseReady=true; }catch(e){ document.getElementById('syncStatus').innerHTML='🟡 Local Mode'; }
 function getPair(teamIdx,cat){let p=S.teams[teamIdx].players;return (p[cat*2]||'')+' & '+(p[cat*2+1]||'');}
 function getCatOfPair(teamIdx,pa1,pa2){let p=S.teams[teamIdx].players;for(let c=0;c<4;c++){if(p[c*2]===pa1&&p[c*2+1]===pa2)return c;}return 0;}
 function catName(c){return CATS[c]||CATS[0];}
@@ -105,72 +121,54 @@ function askConfirm(t,fn){document.getElementById('confirmText').innerText=t;pen
 function confirmYes(){let f=pendingAction;pendingAction=null;document.getElementById('confirmModal').style.display='none';if(f)f();}
 function confirmNo(){pendingAction=null;document.getElementById('confirmModal').style.display='none';}
 document.getElementById('confirmModal').addEventListener('click',e=>{if(e.target.id==='confirmModal')confirmNo();});
-function secretTap(){taps++;if(taps>=3){taps=0;let p=prompt('🔐 Admin / Scorekeeper Code');if(p===S.pin){S.isAdmin=true;S.isScorekeeper=false;save();alert('✅ Admin Login');showPage('admin',document.querySelectorAll('.navBtn')[5]);}else if(p===S.skPin&&S.skPin){S.isScorekeeper=true;S.isAdmin=false;save();alert('✅ Scorekeeper - Score Only');}else alert('❌ Wrong Code');}else if(taps===1){setTimeout(()=>taps=0,2000);}}
-function save(){localStorage.setItem('mba_final_flex',JSON.stringify(S)); render(); if(window.fbReady){try{ firebase.database().ref('mba_final_flex_v2').set(JSON.parse(JSON.stringify(S))); }catch(e){} } }
+function secretTap(){if(VIEW_ONLY) return alert('👁️ View Only Link - Admin ഇവിടെ Login ചെയ്യാൻ പറ്റില്ല. Admin Link ഉപയോഗിക്കൂ'); taps++;if(taps>=3){taps=0;let p=prompt('🔐 Admin / Scorekeeper Code');if(p===S.pin){S.isAdmin=true;S.isScorekeeper=false;localStorage.setItem('mba_isAdmin','1');localStorage.setItem('mba_isSk','0');save();alert('✅ Admin Login');showPage('admin',document.querySelectorAll('.navBtn')[5]);}else if(p===S.skPin&&S.skPin){S.isScorekeeper=true;S.isAdmin=false;localStorage.setItem('mba_isSk','1');save();alert('✅ Scorekeeper - Score Only');}else alert('❌ Wrong Code');}else if(taps===1){setTimeout(()=>taps=0,2000);}}
+function save(){ localStorage.setItem('mba_final_flex_backup',JSON.stringify(S)); render(); if(!isFirebaseReady) return; clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ let toSave={pin:S.pin,skPin:S.skPin,league:S.league,catLock:S.catLock,announce:S.announce,autoSpeak:S.autoSpeak,history:S.history,teams:S.teams,courts:S.courts,updatedAt:Date.now()}; dbRef.set(toSave).then(()=>{document.getElementById('syncStatus').innerHTML='🟢 LIVE - Synced ✅';}).catch(e=>{document.getElementById('syncStatus').innerHTML='🔴 Sync Failed';}); },150); }
 function clock(){document.getElementById('clock').innerHTML=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})+' • '+new Date().toLocaleTimeString('en-IN')+' • '+S.league;}setInterval(clock,1000);clock();
-function speakText(txt){if(!txt)return; if(!('speechSynthesis' in window))return alert('ഈ ഫോണിൽ Sound സപ്പോർട്ട് ഇല്ല'); speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(txt); u.lang=/[\u0D00-\u0D7F]/.test(txt)?'ml-IN':'en-IN'; u.rate=0.95; speechSynthesis.speak(u); lastSpoken=txt;}
+function speakText(txt){if(!txt)return; if(!('speechSynthesis' in window))return; speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(txt); u.lang=/[\u0D00-\u0D7F]/.test(txt)?'ml-IN':'en-IN'; u.rate=0.95; speechSynthesis.speak(u); lastSpoken=txt;}
 function speakAnnounce(){if(!S.announce)return alert('ആദ്യം എന്തെങ്കിലും എഴുതൂ'); speakText(S.announce);}
 function toggleAutoSpeak(){let c=document.getElementById('autoSpeakChk'); S.autoSpeak=c.checked; save(); if(S.autoSpeak){speakText('Auto Commentary On');} }
 function postAnnounce(withSpeak){if(!S.isAdmin)return;let v=document.getElementById('announceInput').value.trim();if(!v)return alert('എന്തെങ്കിലും എഴുതൂ ബ്രോ');S.announce=v;document.getElementById('announceInput').value='';save();if(withSpeak)speakText(v);else if(S.autoSpeak)speakText(v);alert('📢 Posted!');}
-function clearAnnounce(){if(!S.isAdmin)return;S.announce='';save();speechSynthesis.cancel();}
-function toggleLock(){S.catLock=!S.catLock;save();alert(S.catLock?'🔒 Category Lock ON - ICON vs ICON മാത്രം':'🔓 Category Lock OFF - Admin-ന് ആരെയും ആരോടും മുട്ടിക്കാം');}
+function clearAnnounce(){if(!S.isAdmin)return;S.announce='';save();if(window.speechSynthesis) speechSynthesis.cancel();}
+function toggleLock(){S.catLock=!S.catLock;save();alert(S.catLock?'🔒 Category Lock ON':'🔓 Category Lock OFF');}
 function changePin(){if(!S.isAdmin)return;let n=document.getElementById('pinNew').value;if(n){S.pin=n;save();alert('PIN Changed');}}
 function setSkPin(){if(!S.isAdmin)return;let n=document.getElementById('skPin').value;if(!n)return alert('PIN ഇടൂ');S.skPin=n;save();let link=location.href.split('?')[0]+'?scorekeeper=1';if(navigator.share)navigator.share({text:'🏸 MBA Scoreboard Only\nLink: '+link+'\nPIN: '+n});else prompt('Copy',link+' PIN: '+n);}
 function addLeague(){let v=document.getElementById('newLeague').value;if(v){S.league=v;save();}}
-function addTeam(){let v=document.getElementById('newTeam').value.trim();if(!v)return alert('Team പേര് ഇടൂ');S.teams.push({name:v,players:[],played:0,won:0,lost:0,points:0});document.getElementById('newTeam').value='';save();alert('✅ "'+v+'" Added! Team No '+(S.teams.length));}
+function addTeam(){let v=document.getElementById('newTeam').value.trim();if(!v)return alert('Team പേര് ഇടൂ');S.teams.push({name:v,players:[],played:0,won:0,lost:0,points:0});document.getElementById('newTeam').value='';save();alert('✅ Added!');}
 function addPlayer(){let idx=+document.getElementById('teamIdx').value-1;let n=document.getElementById('playerName').value.trim();if(S.teams[idx]&&n){S.teams[idx].players.push(n);document.getElementById('playerName').value='';save();}else alert('Team No 1 മുതൽ ഇടൂ');}
 function deleteTeam(i){if(!S.isAdmin)return;askConfirm('"'+S.teams[i].name+'" ഡിലീറ്റ് ചെയ്യണോ?',()=>{S.teams.splice(i,1);S.courts.forEach(c=>{if(c.a===i)c.a=0;else if(c.a>i)c.a--;if(c.b===i)c.b=0;else if(c.b>i)c.b--;c.sa=0;c.sb=0;});save();});}
-function deletePlayer(ti,pi){if(!S.isAdmin)return;askConfirm('"'+S.teams[ti].players[pi]+'" ഡിലീറ്റ് ചെയ്യണോ?',()=>{S.teams[ti].players.splice(pi,1);save();});}
-function editPlayer(ti,pi){if(!S.isAdmin)return;let n=prompt('Edit Player Name',S.teams[ti].players[pi]);if(n){S.teams[ti].players[pi]=n.trim();save();}}
+function deletePlayer(ti,pi){if(!S.isAdmin)return;askConfirm('ഡിലീറ്റ് ചെയ്യണോ?',()=>{S.teams[ti].players.splice(pi,1);save();});}
 function editTeamName(i){if(!S.isAdmin)return;let n=prompt('Edit Team Name',S.teams[i].name);if(n){S.teams[i].name=n.trim();save();}}
 function deleteHistory(idx){if(!S.isAdmin)return;askConfirm('ഈ മാച്ച് ഡിലീറ്റ് ചെയ്യണോ?',()=>{S.history.splice(idx,1);save();});}
-function askReset(){if(!S.isAdmin)return alert('Only Admin');askConfirm('സ്കോറും History-യും മാത്രം Reset ചെയ്യണോ? Admin Login പോകില്ല',()=>{S.history=[];S.teams.forEach(t=>{t.played=0;t.won=0;t.lost=0;t.points=0;});S.courts.forEach(c=>{c.sa=0;c.sb=0;});save();alert('✅ Scores Reset - Admin Login നിൽക്കും');});}
-function logoutAdmin(){S.isAdmin=false;S.isScorekeeper=false;save();}
+function askReset(){if(!S.isAdmin)return alert('Only Admin');askConfirm('സ്കോറും History-യും മാത്രം Reset ചെയ്യണോ?',()=>{S.history=[];S.teams.forEach(t=>{t.played=0;t.won=0;t.lost=0;t.points=0;});S.courts.forEach(c=>{c.sa=0;c.sb=0;});save();alert('✅ Scores Reset');});}
+function logoutAdmin(){S.isAdmin=false;S.isScorekeeper=false;localStorage.setItem('mba_isAdmin','0');localStorage.setItem('mba_isSk','0');save();}
 function pairStr(a,b){return a+' & '+b;}
-function getPairStats(){
-let map={};
-S.history.forEach(h=>{
-let pairs=[{key:h.pa,team:h.a,cat:h.cat,win:h.winnerPlayers===h.pa},{key:h.pb,team:h.b,cat:h.cat,win:h.winnerPlayers===h.pb}];
-pairs.forEach(pr=>{
-if(!map[pr.key+'|'+pr.cat])map[pr.key+'|'+pr.cat]={pair:pr.key,team:pr.team,cat:pr.cat,played:0,won:0,lost:0,points:0,last:'-'};
-let m=map[pr.key+'|'+pr.cat];m.played++;m.last=pr.win?'🏆 Win':'❌ Loss';if(pr.win){m.won++;m.points+=3;}else m.lost++;
-});
-});
-if(Object.keys(map).length===0){S.teams.forEach(t=>{for(let c=0;c<4;c++){if(t.players.length>c*2+1){let k=getPair(S.teams.indexOf(t),c);map[k+'|'+c]={pair:k,team:t.name,cat:c,played:0,won:0,lost:0,points:0,last:'Not Played'};}}});}
-return Object.values(map).sort((a,b)=>b.points-a.points||a.cat-b.cat);
-}
-function syncCourtToCat(ci){
-let c=S.courts[ci];
-if(S.catLock){c.pa1=S.teams[c.a].players[c.cat*2]||'';c.pa2=S.teams[c.a].players[c.cat*2+1]||'';c.pb1=S.teams[c.b].players[c.cat*2]||'';c.pb2=S.teams[c.b].players[c.cat*2+1]||'';}
-}
+function getPairStats(){let map={};S.history.forEach(h=>{let pairs=[{key:h.pa,team:h.a,cat:h.cat,win:h.winnerPlayers===h.pa},{key:h.pb,team:h.b,cat:h.cat,win:h.winnerPlayers===h.pb}];pairs.forEach(pr=>{if(!map[pr.key+'|'+pr.cat])map[pr.key+'|'+pr.cat]={pair:pr.key,team:pr.team,cat:pr.cat,played:0,won:0,lost:0,points:0,last:'-'};let m=map[pr.key+'|'+pr.cat];m.played++;m.last=pr.win?'🏆 Win':'❌ Loss';if(pr.win){m.won++;m.points+=3;}else m.lost++;});});if(Object.keys(map).length===0){S.teams.forEach(t=>{for(let c=0;c<4;c++){if(t.players.length>c*2+1){let k=getPair(S.teams.indexOf(t),c);map[k+'|'+c]={pair:k,team:t.name,cat:c,played:0,won:0,lost:0,points:0,last:'Not Played'};}}});}return Object.values(map).sort((a,b)=>b.points-a.points||a.cat-b.cat);}
+function syncCourtToCat(ci){let c=S.courts[ci];if(S.catLock){c.pa1=S.teams[c.a].players[c.cat*2]||'';c.pa2=S.teams[c.a].players[c.cat*2+1]||'';c.pb1=S.teams[c.b].players[c.cat*2]||'';c.pb2=S.teams[c.b].players[c.cat*2+1]||'';}}
+function copyViewLink(){let link=location.href.split('?')[0]+'?view=1';if(navigator.clipboard)navigator.clipboard.writeText(link).then(()=>alert('✅ View Link Copied!\n'+link));else prompt('Copy View Link',link);}
+function copyAdminLink(){let link=location.href.split('?')[0];if(navigator.clipboard)navigator.clipboard.writeText(link).then(()=>alert('✅ Admin Link Copied!'));else prompt('Copy Admin Link',link);}
 function render(){
-document.querySelectorAll('.adminOnly').forEach(e=>e.style.display=(S.isAdmin?'block':'none'));
+let canScore=(S.isAdmin||S.isScorekeeper) && !VIEW_ONLY;
+document.querySelectorAll('.adminOnly').forEach(e=>e.style.display=(S.isAdmin&&!VIEW_ONLY?'block':'none'));
 document.getElementById('adminLocked').style.display=(S.isAdmin?'none':'block');
-document.getElementById('roleBadge').innerHTML=S.isAdmin?'<span class="adminBadge">🔐 ADMIN</span>':S.isScorekeeper?'<span class="adminBadge">✏️ SCOREKEEPER</span>':'<span class="viewBadge">👁️ VIEW ONLY</span>';
+document.getElementById('roleBadge').innerHTML=VIEW_ONLY?'<span class="viewBadge">👁️ VIEW ONLY - LIVE</span>':S.isAdmin?'<span class="adminBadge">🔐 ADMIN</span>':S.isScorekeeper?'<span class="adminBadge">✏️ SCOREKEEPER</span>':'<span class="viewBadge">👁️ VIEW ONLY</span>';
 document.getElementById('dTeams').innerText=S.teams.length;document.getElementById('dMatches').innerText=S.history.length;
 if(document.getElementById('skPinShow'))document.getElementById('skPinShow').innerText=S.skPin||'Not Set';
 if(document.getElementById('announceShow'))document.getElementById('announceShow').innerText=S.announce||'-';
 let chk=document.getElementById('autoSpeakChk'); if(chk)chk.checked=!!S.autoSpeak;
 document.getElementById('announceWrap').innerHTML=S.announce?`<div class="announceBar">📢 <marquee behavior="scroll" scrollamount="5">${S.announce}</marquee><br><button class="speakBtn" onclick="speakAnnounce()">🔊 COMMENTARY കേൾക്കുക</button> <button class="speakBtn" style="background:#fff;color:#111" onclick="speechSynthesis.cancel()">⏹️ Stop</button></div>`:`<div class="announceEmpty">📢 No Live Update</div>`;
-document.getElementById('lockInfo').innerHTML=S.catLock?'<div class="lockOn">🔒 Category Lock ON - ICON vs ICON, CAT-2 vs CAT-2... മാറി മുട്ടാൻ പാടില്ല</div>':'<div class="lockOff">🔓 Category Lock OFF - Admin Free Mode - ആരെയും ആരോടും മുട്ടിക്കാം</div>';
-document.getElementById('lockBox').innerHTML=`<div class="${S.catLock?'lockOn':'lockOff'}">${S.catLock?'🔒 Category Lock ON':'🔓 Category Lock OFF - Free Mode'}<br><small>${S.catLock?'ICON vs ICON മാത്രം':'Admin-ന് വേണമെങ്കിൽ ICON vs CAT-2 പോലും മുട്ടിക്കാം'}</small><br><button class="btn" style="background:#0f172a;color:#fff;margin-top:4px" onclick="toggleLock()">${S.catLock?'🔓 Lock OFF ആക്കുക':'🔒 Lock ON ആക്കുക'}</button></div>`;
-let canScore=S.isAdmin||S.isScorekeeper;
-let pt='<table><tr><th>#</th><th>Team</th><th>Played</th><th>Won</th><th>Lost</th><th>Remaining</th><th>Points</th>'+(S.isAdmin?'<th>Action</th>':'')+'</tr>';
-[...S.teams].sort((a,b)=>b.points-a.points).forEach((t,rank)=>{let i=S.teams.indexOf(t);let rem=Math.max(0,S.teams.length-1-t.played);pt+=`<tr><td>${rank+1}</td><td><b>${t.name}</b> ${rank===0?'🏆':''}</td><td>${t.played}</td><td>${t.won}</td><td>${t.lost}</td><td>${rem}</td><td><b>${t.points}</b></td>${S.isAdmin?`<td><button onclick="S.teams[${i}].points++;save()">➕</button> <button onclick="S.teams[${i}].points--;save()">➖</button> <button class="editBtn" onclick="editTeamName(${i})">✏️</button> <button class="delBtn" onclick="deleteTeam(${i})">🗑️</button></td>`:''}</tr>`;});pt+='</table>';document.getElementById('points').innerHTML=pt;
+document.getElementById('lockInfo').innerHTML=S.catLock?'<div class="lockOn">🔒 Category Lock ON - ICON vs ICON, CAT-2 vs CAT-2...</div>':'<div class="lockOff">🔓 Category Lock OFF - Admin Free Mode</div>';
+document.getElementById('lockBox').innerHTML=`<div class="${S.catLock?'lockOn':'lockOff'}">${S.catLock?'🔒 Category Lock ON':'🔓 Category Lock OFF - Free Mode'}<br><button class="btn" style="background:#0f172a;color:#fff;margin-top:4px" onclick="toggleLock()">${S.catLock?'🔓 Lock OFF ആക്കുക':'🔒 Lock ON ആക്കുക'}</button></div>`;
+let pt='<table><tr><th>#</th><th>Team</th><th>Played</th><th>Won</th><th>Lost</th><th>Remaining</th><th>Points</th>'+(S.isAdmin&&!VIEW_ONLY?'<th>Action</th>':'')+'</tr>';
+[...S.teams].sort((a,b)=>b.points-a.points).forEach((t,rank)=>{let i=S.teams.indexOf(t);let rem=Math.max(0,S.teams.length-1-t.played);pt+=`<tr><td>${rank+1}</td><td><b>${t.name}</b> ${rank===0?'🏆':''}</td><td>${t.played}</td><td>${t.won}</td><td>${t.lost}</td><td>${rem}</td><td><b>${t.points}</b></td>${S.isAdmin&&!VIEW_ONLY?`<td><button onclick="S.teams[${i}].points++;save()">➕</button> <button onclick="S.teams[${i}].points--;save()">➖</button> <button class="editBtn" onclick="editTeamName(${i})">✏️</button> <button class="delBtn" onclick="deleteTeam(${i})">🗑️</button></td>`:''}</tr>`;});pt+='</table>';document.getElementById('points').innerHTML=pt;
 let pairs=getPairStats();
 let phtml='<table><tr><th>#</th><th>Pair</th><th>Category</th><th>Team</th><th>Played</th><th>Won</th><th>Lost</th><th>Points</th><th>Result</th></tr>';
-pairs.forEach((p,idx)=>{
-let lostShow = p.played===0 ? '-' : p.lost;
-let resShow = p.played===0 ? '⏳ Not Played' : p.last;
-let resClass = p.played===0 ? '' : (p.last.includes('Win') ? 'winCell' : 'lossCell');
-phtml+=`<tr><td>${idx+1}</td><td><b>${p.pair}</b></td><td><span class="catBadge cat${p.cat}">${catName(p.cat)}</span></td><td>${p.team}</td><td>${p.played}</td><td>${p.won}</td><td>${lostShow}</td><td><b>${p.points}</b></td><td class="${resClass}"><b>${resShow}</b></td></tr>`;
-});
+pairs.forEach((p,idx)=>{let lostShow = p.played===0 ? '-' : p.lost;let resShow = p.played===0 ? '⏳ Not Played' : p.last;let resClass = p.played===0 ? '' : (p.last.includes('Win') ? 'winCell' : 'lossCell');phtml+=`<tr><td>${idx+1}</td><td><b>${p.pair}</b></td><td><span class="catBadge cat${p.cat}">${catName(p.cat)}</span></td><td>${p.team}</td><td>${p.played}</td><td>${p.won}</td><td>${lostShow}</td><td><b>${p.points}</b></td><td class="${resClass}"><b>${resShow}</b></td></tr>`;});
 phtml+='</table>';document.getElementById('pairTable').innerHTML=phtml;
-document.getElementById('history').innerHTML=S.history.length?S.history.map((h,idx)=>`<div class="hist"><b>${h.court}</b> - <span class="catBadge cat${h.cat}">${catName(h.cat)}</span> ${h.a} (${h.pa}) <b>${h.sa}-${h.sb}</b> ${h.b} (${h.pb})<br>🏆 <b>${h.winner} - ${h.winnerPlayers}</b> • +3 • ${h.time} ${S.isAdmin?`<button class="undoBtn" onclick="undoMatch(${idx})">↩️ Undo</button> <button class="delBtn" onclick="deleteHistory(${idx})">🗑️</button>`:''}</div>`).join(''):'<p style="font-size:12px">No matches yet</p>';
+document.getElementById('history').innerHTML=S.history.length?S.history.map((h,idx)=>`<div class="hist"><b>${h.court}</b> - <span class="catBadge cat${h.cat}">${catName(h.cat)}</span> ${h.a} (${h.pa}) <b>${h.sa}-${h.sb}</b> ${h.b} (${h.pb})<br>🏆 <b>${h.winner} - ${h.winnerPlayers}</b> • +3 • ${h.time} ${S.isAdmin&&!VIEW_ONLY?`<button class="undoBtn" onclick="undoMatch(${idx})">↩️ Undo</button> <button class="delBtn" onclick="deleteHistory(${idx})">🗑️</button>`:''}</div>`).join(''):'<p style="font-size:12px">No matches yet</p>';
 let tl='';S.teams.forEach((t,i)=>{let catsHtml='';for(let c=0;c<4;c++){let pp=t.players.slice(c*2,c*2+2);if(pp.length)catsHtml+=`<div><span class="catBadge cat${c}">${catName(c)}</span> ${pp.join(' & ')}</div>`;}
 let editHtml='';
-if(S.isAdmin){editHtml+=`<div style="background:#fef9c3;padding:6px;border-radius:10px;margin-top:4px"><b>✏️ Edit Team / Players</b><div class="editRow"><input value="${t.name}" id="tn${i}"><button class="editBtn" onclick="S.teams[${i}].name=document.getElementById('tn${i}').value.trim()||S.teams[${i}].name;save()">Save Team</button></div>`;t.players.forEach((p,pi)=>{editHtml+=`<div class="editRow"><span style="font-size:11px;width:70px">${catName(Math.floor(pi/2))}</span><input value="${p}" id="tp${i}_${pi}"><button class="editBtn" onclick="S.teams[${i}].players[${pi}]=document.getElementById('tp${i}_${pi}').value.trim()||S.teams[${i}].players[${pi}];save()">Save</button><button class="delBtn" onclick="deletePlayer(${i},${pi})">✕</button></div>`;});editHtml+=`</div>`;}
-tl+=`<div class="card" style="border-left:4px solid ${['#22c55e','#3b82f6','#a855f7','#f59e0b'][i%4]}"><b>${i+1}. ${t.name}</b> - ${t.points} Points | ${t.won} Won / ${t.played} Played<br>${catsHtml}${editHtml} ${S.isAdmin?`<br><button class="delBtn" onclick="deleteTeam(${i})">🗑️ Delete Team</button>`:''}</div>`;});document.getElementById('teamList').innerHTML=tl;document.getElementById('teams').innerHTML=tl;
+if(S.isAdmin&&!VIEW_ONLY){editHtml+=`<div style="background:#fef9c3;padding:6px;border-radius:10px;margin-top:4px"><b>✏️ Edit Team / Players</b><div class="editRow"><input value="${t.name}" id="tn${i}"><button class="editBtn" onclick="S.teams[${i}].name=document.getElementById('tn${i}').value.trim()||S.teams[${i}].name;save()">Save Team</button></div>`;t.players.forEach((p,pi)=>{editHtml+=`<div class="editRow"><span style="font-size:11px;width:70px">${catName(Math.floor(pi/2))}</span><input value="${p}" id="tp${i}_${pi}"><button class="editBtn" onclick="S.teams[${i}].players[${pi}]=document.getElementById('tp${i}_${pi}').value.trim()||S.teams[${i}].players[${pi}];save()">Save</button><button class="delBtn" onclick="deletePlayer(${i},${pi})">✕</button></div>`;});editHtml+=`</div>`;}
+tl+=`<div class="card" style="border-left:4px solid ${['#22c55e','#3b82f6','#a855f7','#f59e0b'][i%4]}"><b>${i+1}. ${t.name}</b> - ${t.points} Points | ${t.won} Won / ${t.played} Played<br>${catsHtml}${editHtml} ${S.isAdmin&&!VIEW_ONLY?`<br><button class="delBtn" onclick="deleteTeam(${i})">🗑️ Delete Team</button>`:''}</div>`;});document.getElementById('teamList').innerHTML=tl;document.getElementById('teams').innerHTML=tl;
 S.courts.forEach((c,ci)=>{
 if(!S.teams[c.a])c.a=0;if(!S.teams[c.b])c.b=Math.min(1,S.teams.length-1);
 if(c.cat==null)c.cat=0;
@@ -182,67 +180,55 @@ let dispB = S.catLock ? getPair(c.b,c.cat) : pairStr(c.pb1,c.pb2);
 let catSel=`<select onchange="S.courts[${ci}].cat=+this.value;syncCourtToCat(${ci});save()">${CATS.map((ct,idx)=>`<option value="${idx}" ${idx===c.cat?'selected':''}>${ct}</option>`).join('')}</select>`;
 let psel=(team,field,val)=>`<select onchange="S.courts[${ci}].${field}=this.value;save()">${S.teams[team].players.map(p=>`<option ${p===val?'selected':''}>${p}</option>`).join('')}</select>`;
 let html=`<div class="center"><span class="catBadge cat${c.cat}">${catName(c.cat)}</span> ${S.catLock?'🔒':'🔓'}</div><div class="team ${ca}"><div class="teamName">${ta.name} ${c.sa>c.sb?'🏆':''}</div><div class="players">${dispA}</div><div class="score">${c.sa}</div></div>${canScore?`<div class="miniRow"><button class="miniPlus" onclick="S.courts[${ci}].sa++;save()">+</button><button class="miniMinus" onclick="S.courts[${ci}].sa=Math.max(0,S.courts[${ci}].sa-1);save()">−</button></div>`:''}<div class="center" style="font-size:11px">VS • Target ${c.target}</div><div class="team ${cb}"><div class="teamName">${tb.name} ${c.sb>c.sa?'🏆':''}</div><div class="players">${dispB}</div><div class="score">${c.sb}</div></div>${canScore?`<div class="miniRow"><button class="miniPlus" onclick="S.courts[${ci}].sb++;save()">+</button><button class="miniMinus" onclick="S.courts[${ci}].sb=Math.max(0,S.courts[${ci}].sb-1);save()">−</button></div>`:''}`;
-if(S.isAdmin){html+=`<div><small>Category</small>${catSel}<small>Team A</small><select onchange="S.courts[${ci}].a=+this.value;syncCourtToCat(${ci});save()">${S.teams.map((t,i)=>`<option value="${i}" ${i===c.a?'selected':''}>${t.name} - ${getPair(i,c.cat)}</option>`).join('')}</select>${!S.catLock?`<div class="flex">${psel(c.a,'pa1',c.pa1)}${psel(c.a,'pa2',c.pa2)}</div><small>🔓 Free Mode - ഏത് പ്ലേയറെയും സെലക്ട് ചെയ്യാം</small>`:''}<small>Team B</small><select onchange="S.courts[${ci}].b=+this.value;syncCourtToCat(${ci});save()">${S.teams.map((t,i)=>`<option value="${i}" ${i===c.b?'selected':''}>${t.name} - ${getPair(i,c.cat)}</option>`).join('')}</select>${!S.catLock?`<div class="flex">${psel(c.b,'pb1',c.pb1)}${psel(c.b,'pb2',c.pb2)}</div>`:''}</div>`;}else if(S.isScorekeeper){html+=`<p class="center" style="font-size:11px">✏️ Scorekeeper - Score Only • ${catName(c.cat)}</p>`;}else html+=`<p class="center" style="font-size:11px">👁️ View Only • ${catName(c.cat)}</p>`;
+if(S.isAdmin&&!VIEW_ONLY){html+=`<div><small>Category</small>${catSel}<small>Team A</small><select onchange="S.courts[${ci}].a=+this.value;syncCourtToCat(${ci});save()">${S.teams.map((t,i)=>`<option value="${i}" ${i===c.a?'selected':''}>${t.name} - ${getPair(i,c.cat)}</option>`).join('')}</select>${!S.catLock?`<div class="flex">${psel(c.a,'pa1',c.pa1)}${psel(c.a,'pa2',c.pa2)}</div><small>🔓 Free Mode</small>`:''}<small>Team B</small><select onchange="S.courts[${ci}].b=+this.value;syncCourtToCat(${ci});save()">${S.teams.map((t,i)=>`<option value="${i}" ${i===c.b?'selected':''}>${t.name} - ${getPair(i,c.cat)}</option>`).join('')}</select>${!S.catLock?`<div class="flex">${psel(c.b,'pb1',c.pb1)}${psel(c.b,'pb2',c.pb2)}</div>`:''}</div>`;}else if(S.isScorekeeper&&!VIEW_ONLY){html+=`<p class="center" style="font-size:11px">✏️ Scorekeeper - Score Only • ${catName(c.cat)}</p>`;}else html+=`<p class="center" style="font-size:11px">👁️ View Only • ${catName(c.cat)} • LIVE</p>`;
 document.getElementById('court'+(ci+1)).innerHTML=html;
 });
 }
 function finishMatch(ci){
-if(!S.isAdmin)return alert('Only Admin');
+if(!S.isAdmin||VIEW_ONLY)return alert('Only Admin');
 let c=S.courts[ci];if(c.sa===c.sb)return alert('Tie! Score തുല്യമാണ്');
 let winPair=c.sa>c.sb?(S.catLock?getPair(c.a,c.cat):pairStr(c.pa1,c.pa2)):(S.catLock?getPair(c.b,c.cat):pairStr(c.pb1,c.pb2));
 let winTeam=c.sa>c.sb?S.teams[c.a].name:S.teams[c.b].name;
 let effCat = S.catLock?c.cat:getCatOfPair(c.sa>c.sb?c.a:c.b, c.sa>c.sb?c.pa1:c.pb1, c.sa>c.sb?c.pa2:c.pb2);
-askConfirm('🏆 Finish ചെയ്യണോ? ['+catName(effCat)+'] Winner: '+winTeam+' - '+winPair+' | Score: '+c.sa+' - '+c.sb+' | കളി ശരിക്കും കഴിഞ്ഞോ?',()=>{
+askConfirm('🏆 Finish ചെയ്യണോ? ['+catName(effCat)+'] Winner: '+winTeam+' - '+winPair+' | Score: '+c.sa+' - '+c.sb,()=>{
 let wi=c.sa>c.sb?c.a:c.b, li=c.sa>c.sb?c.b:c.a;
 let pa = S.catLock?getPair(c.a,c.cat):pairStr(c.pa1,c.pa2);
 let pb = S.catLock?getPair(c.b,c.cat):pairStr(c.pb1,c.pb2);
 S.history.unshift({court:'Court '+(ci+1),cat:effCat,a:S.teams[c.a].name,b:S.teams[c.b].name,pa:pa,pb:pb,sa:c.sa,sb:c.sb,winner:S.teams[wi].name,winnerPlayers:winPair,winIdx:wi,loseIdx:li,time:new Date().toLocaleString('en-IN')});
-S.teams[wi].won++;S.teams[wi].played++;S.teams[wi].points+=3;S.teams[li].lost++;S.teams[li].played++;c.sa=0;c.sb=0;save();alert('🏆 ['+catName(effCat)+'] '+S.teams[wi].name+' - '+winPair+' Won! +3');
+S.teams[wi].won++;S.teams[wi].played++;S.teams[wi].points+=3;S.teams[li].lost++;S.teams[li].played++;c.sa=0;c.sb=0;save();alert('🏆 '+S.teams[wi].name+' - '+winPair+' Won! +3');
 if(S.autoSpeak)speakText(S.teams[wi].name+' Won! '+winPair);
 });
 }
 function undoMatch(idx){
-if(!S.isAdmin)return;
-askConfirm('ഈ മാച്ച് Undo ചെയ്യണോ? Won / Lost / Points തിരിച്ച് പോകും',()=>{
+if(!S.isAdmin||VIEW_ONLY)return;
+askConfirm('ഈ മാച്ച് Undo ചെയ്യണോ?',()=>{
 let h=S.history[idx];
 if(S.teams[h.winIdx]){S.teams[h.winIdx].won=Math.max(0,S.teams[h.winIdx].won-1);S.teams[h.winIdx].played=Math.max(0,S.teams[h.winIdx].played-1);S.teams[h.winIdx].points=Math.max(0,S.teams[h.winIdx].points-3);}
 if(S.teams[h.loseIdx]){S.teams[h.loseIdx].lost=Math.max(0,S.teams[h.loseIdx].lost-1);S.teams[h.loseIdx].played=Math.max(0,S.teams[h.loseIdx].played-1);}
 S.history.splice(idx,1);save();
 });
 }
-function shareBoard(){let txt=`🏸 ${S.league} LIVE\nCourt1 [${catName(S.courts[0].cat)}]: ${S.teams[S.courts[0].a].name} (${S.catLock?getPair(S.courts[0].a,S.courts[0].cat):pairStr(S.courts[0].pa1,S.courts[0].pa2)}) ${S.courts[0].sa}-${S.courts[0].sb} ${S.teams[S.courts[0].b].name} (${S.catLock?getPair(S.courts[0].b,S.courts[0].cat):pairStr(S.courts[0].pb1,S.courts[0].pb2)})\nCourt2 [${catName(S.courts[1].cat)}]: ${S.teams[S.courts[1].a].name} (${S.catLock?getPair(S.courts[1].a,S.courts[1].cat):pairStr(S.courts[1].pa1,S.courts[1].pa2)}) ${S.courts[1].sa}-${S.courts[1].sb} ${S.teams[S.courts[1].b].name} (${S.catLock?getPair(S.courts[1].b,S.courts[1].cat):pairStr(S.courts[1].pb1,S.courts[1].pb2)})\n📢 ${S.announce}\nCreated by MUBU`;if(navigator.share)navigator.share({text:txt});else prompt('Copy',txt);}
-if(new URLSearchParams(location.search).get('scorekeeper')==='1'){setTimeout(()=>{if(!S.isScorekeeper&&!S.isAdmin){let p=prompt('🔐 Scorekeeper PIN');if(p===S.skPin&&S.skPin){S.isScorekeeper=true;save();alert('Scorekeeper - Score Only');}}},500);}
-// --- LIVE START - FIXED V3 + AUTO REFRESH ---
-try{
-const firebaseConfig={apiKey:"AIzaSyCtytGuWQIcmNWHsC2nXXyakIliCK8V7G0",authDomain:"mba-league-394d3.firebaseapp.com",databaseURL:"https://mba-league-394d3-default-rtdb.firebaseio.com",projectId:"mba-league-394d3",storageBucket:"mba-league-394d3.firebasestorage.app",messagingSenderId:"598512885972",appId:"1:598512885972:web:7be0d94979d27a4c7c5b41",measurementId:"G-ER96TWCQBB"};
-firebase.initializeApp(firebaseConfig);
-window.fbReady=true;
-let fbRef=firebase.database().ref('mba_final_flex_v2');
-fbRef.on('value',snap=>{
- if(!snap.exists()){ fbRef.set(JSON.parse(JSON.stringify(S))); render(); return; }
- let r=snap.val();
- let oldAnn=S.announce;
- let myA=S.isAdmin, myS=S.isScorekeeper;
- S=r;
- S.isAdmin=myA; S.isScorekeeper=myS;
- if(S.announce==null)S.announce=''; if(S.autoSpeak==null)S.autoSpeak=false;
- localStorage.setItem('mba_final_flex',JSON.stringify(S));
- render();
- if(S.autoSpeak && S.announce && S.announce!==oldAnn && S.announce!==lastSpoken){ speakText(S.announce); }
-});
-}catch(e){ window.fbReady=false; }
-// --- AUTO REFRESH FIX - 2 സെക്കൻഡിൽ താനെ പുതുക്കും ---
-setInterval(async ()=>{
-  try{
-    let r=await fetch('https://mba-league-394d3-default-rtdb.firebaseio.com/mba_final_flex_v2.json');
-    let d=await r.json();
-    if(d && JSON.stringify(d)!==JSON.stringify(S)){
-      let myA=S.isAdmin, myS=S.isScorekeeper;
-      S=d; S.isAdmin=myA; S.isScorekeeper=myS;
-      localStorage.setItem('mba_final_flex',JSON.stringify(S));
+function shareBoard(){let link=location.href.split('?')[0]+'?view=1';let txt=`🏸 ${S.league} LIVE\nCourt1 [${catName(S.courts[0].cat)}]: ${S.teams[S.courts[0].a].name} ${S.courts[0].sa}-${S.courts[0].sb} ${S.teams[S.courts[0].b].name}\nCourt2 [${catName(S.courts[1].cat)}]: ${S.teams[S.courts[1].a].name} ${S.courts[1].sa}-${S.courts[1].sb} ${S.teams[S.courts[1].b].name}\n📢 ${S.announce}\n👁️ LIVE കാണാൻ: ${link}\nCreated by MUBU`;if(navigator.share)navigator.share({text:txt});else prompt('Copy',txt);}
+if(isFirebaseReady){
+  dbRef.on('value',(snap)=>{
+    let val=snap.val();
+    if(val && val.teams){
+      let keepAdmin=S.isAdmin, keepSk=S.isScorekeeper;
+      let oldAnnounce=S.announce;
+      S.pin=val.pin||S.pin; S.skPin=val.skPin||''; S.league=val.league||S.league; S.catLock=val.catLock!=null?val.catLock:S.catLock; S.announce=val.announce||''; S.autoSpeak=val.autoSpeak||false; S.history=val.history||[]; S.teams=val.teams||S.teams; S.courts=val.courts||S.courts;
+      S.isAdmin=VIEW_ONLY?false:keepAdmin; S.isScorekeeper=VIEW_ONLY?false:keepSk;
+      if(oldAnnounce!==S.announce && S.announce && S.autoSpeak && !VIEW_ONLY){ speakText(S.announce); }
+      document.getElementById('syncStatus').innerHTML='🟢 LIVE - Connected ✅';
+      render();
+    } else {
+      if(!VIEW_ONLY && !isSkLocal){
+        let toSave={pin:S.pin,skPin:S.skPin,league:S.league,catLock:S.catLock,announce:S.announce,autoSpeak:S.autoSpeak,history:S.history,teams:S.teams,courts:S.courts,updatedAt:Date.now()};
+        dbRef.set(toSave);
+      }
+      document.getElementById('syncStatus').innerHTML='🟢 LIVE - Ready ✅';
       render();
     }
-  }catch(e){}
-},2000);
-render();
+  },(err)=>{ document.getElementById('syncStatus').innerHTML='🔴 LIVE Failed - Local Mode'; render(); });
+} else { render(); }
+if(new URLSearchParams(location.search).get('scorekeeper')==='1'){setTimeout(()=>{if(!S.isScorekeeper&&!S.isAdmin&&!VIEW_ONLY){let p=prompt('🔐 Scorekeeper PIN');if(p===S.skPin&&S.skPin){S.isScorekeeper=true;localStorage.setItem('mba_isSk','1');save();alert('Scorekeeper - Score Only');}}},500);}
 </script></body></html>
